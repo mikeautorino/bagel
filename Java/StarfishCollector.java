@@ -9,7 +9,7 @@ public class StarfishCollector extends Game
         Game g = new StarfishCollector();
         g.setWindowTitle("Starfish Collector");
         g.setWindowSize(800,600);
-        g.run();
+        g.start();
     }
 
     // variables referenced in both methods
@@ -25,26 +25,26 @@ public class StarfishCollector extends Game
         // water background (must be added first)
         Texture waterTex = new Texture("./Java/assets/starfish-collector/water.png");
         Sprite water = new Sprite();
-        water.setPosition(400, 300);
+        water.setPosition(0, 0);
         water.setTexture(waterTex);
         addSpriteToGroup(water, "main");
 
         // turtle (player character)
         Texture turtleTex = new Texture("./Java/assets/starfish-collector/turtle.png");
         turtle = new Sprite();
-        turtle.setPosition(400, 300);
+        turtle.setPosition(0, 0);
         turtle.setTexture(turtleTex);
         addSpriteToGroup(turtle, "main");
 
         // starfish (collectible objects)
-        int starfishCount = 20;
+        int starfishCount = 10;
         // only need to load texture once; all sprites share it
         Texture starfishTex = new Texture("./Java/assets/starfish-collector/starfish.png");
         for (int i = 0; i < starfishCount; i++)
         {
             Sprite starfish = new Sprite();
-            double x = 700 * Math.random() + 50;
-            double y = 500 * Math.random() + 50;
+            double x = 350 * Math.random() + 50;
+            double y = 250 * Math.random() + 50;
             starfish.setPosition(x, y);
             starfish.setTexture(starfishTex);
             addSpriteToGroup(starfish, "starfish");

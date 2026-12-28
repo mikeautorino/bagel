@@ -276,7 +276,7 @@ public class TileMap
 	 * @param sprite the sprite to check for overlap
 	 * @return true if sprite isOverlapping any Tile in this TileMap
 	 */
-	public boolean checkSpriteOverlap(FinalSprite sprite)
+	public boolean checkSpriteOverlap(Sprite sprite)
 	{
 		Rectangle spriteBoundary = sprite.getBoundary();
 		for (Tile tile : mapTileList)
@@ -294,7 +294,7 @@ public class TileMap
 	 * edges that occur between two adjacent tiles are ignored.
 	 * @param sprite the sprite to prevent from overlapping with tiles
 	 */
-	public void preventSpriteOverlap(FinalSprite sprite)
+	public void preventSpriteOverlap(Sprite sprite)
 	{
 		Rectangle spriteBoundary = sprite.getBoundary();
 		for (Tile tile : mapTileList)

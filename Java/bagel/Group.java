@@ -9,7 +9,6 @@ public class Group
 {
     // only allow interaction with list via group methods
     private ArrayList<Sprite> spriteList;
-    private ArrayList<FinalSprite> finalSpriteList;
     
     // identify this group by a name
     public String name;
@@ -40,15 +39,6 @@ public class Group
     public void addSprite(Sprite s)
     {
         spriteList.add( s );
-    }
-
-        /**
-     * Add a sprite to this collection.
-     * @param s sprite to be added
-     */
-    public void addFinalSprite(FinalSprite s)
-    {
-        finalSpriteList.add( s );
     }
     
     /**
@@ -81,29 +71,17 @@ public class Group
     {
         return new ArrayList<Sprite>(spriteList);
     }
-
-        /**
-     * Return a copy of the underlying list, useful when iterating (for loop)
-     *   over a collection of sprites.
-     * Necessary to avoid "Concurrent Modification Exception" - can't modify (add/remove)
-     *   objects to a list while iterating over the elements in that list.
-     *
-     * @return the list of final sprites
-     */
-    public ArrayList<FinalSprite> getFinalSpriteList()
-    {
-        return new ArrayList<FinalSprite>(finalSpriteList);
-    }
     
     /**
      * Update all sprites contained in this group
      * @param deltaTime time that has passed since last update (1/60 second)
-     
+     */
     public void update(double deltaTime)
     {
         // call update method on all sprites in this collection
         for (Sprite s : spriteList)
-            s.update(deltaTime);
+            continue;
+            //TODO: Update with dt
     }
-            */
+        
 }

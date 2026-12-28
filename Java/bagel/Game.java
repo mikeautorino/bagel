@@ -1,10 +1,13 @@
 package bagel;
 
-import java.util.ArrayList;
-import java.awt.Dimension;
+import java.awt.Canvas;
+import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.image.BufferStrategy;
+import java.util.ArrayList;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  *  Main class to be extended for game projects.
@@ -16,12 +19,12 @@ public abstract class Game
     /**
 	 * default width of game canvas. may change if desired.
 	 */
-	public int windowWidth = 800;
+	public static int windowWidth = 800;
 	
 	/**
 	 * default height of game canvas. may change if desired.
 	 */
-	public int windowHeight = 600;
+	public static int windowHeight = 600;
 
     public String windowTitle = "";
 
@@ -49,9 +52,10 @@ public abstract class Game
     public double timerFPS;
 
     public JFrame window;
-    public JPanel canvas;
+    public Canvas canvas;
 
     public Input input;
+
 
     /**
      * Initialize objects used in this game.
@@ -83,108 +87,87 @@ public abstract class Game
         windowHeight = height;
     }
 
-    public void run()
+	/**
+	 *  Initializes the window, Input and Group objects, 
+	 *  and manages the life cycle of the game (initialization and game loop).
+	 */
+    public void start()
     {
-        // create the window
-        window = new JFrame();
-        window.setTitle(windowTitle);
-        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        // set the size of the content area
-        window.getContentPane().setPreferredSize(
-            new Dimension(windowWidth, windowHeight) );
-        window.pack();
-        window.setVisible(true);
+        // create UI on EDT
+        Game self = this;
 
-        groupList = new ArrayList<Group>();
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Game");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setResizable(false);
 
-        canvas = new JPanel()
-        {
-            protected void paintComponent(Graphics g) 
-            {
-                super.paintComponent(g);
+            this.canvas = new Canvas();
+            this.canvas.setSize(Game.windowWidth, Game.windowHeight);
+            this.canvas.setFocusable(true);
 
-                // draw all sprites, in all groups, in the group list.
-                for (Group group : groupList)
-                {
-                    // update all sprites within the group
-                    // g.update( 1.0 / 60.0 );
-                    for ( Sprite sprite : group.getSpriteList() )
-                    {
-                        // if destroy function was called,
-                        //  remove sprite from the group that contains it.
-                        // if (s.destroySignal == true)
-                        //     g.removeSprite(s);
-                            
-                        sprite.draw(g);
+            frame.add(this.canvas);
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+
+            this.input = new Input(this.canvas);
+            this.canvas.requestFocusInWindow();
+
+            // initialize the group list used by Game
+            this.groupList = new ArrayList<Group>();
+
+            this.initialize();
+
+            // Initialize previousTime and start game loop on a new thread
+            this.previousTime = System.nanoTime();
+
+            // create buffer strategy for smooth rendering
+            this.canvas.createBufferStrategy(2);
+            final BufferStrategy bs = this.canvas.getBufferStrategy();
+
+            Thread loop = new Thread(() -> {
+                while (true) {
+                    long currentTime = System.nanoTime();
+                    self.deltaTime = (currentTime - self.previousTime) / 1_000_000_000.0;
+                    self.previousTime = currentTime;
+
+                    // process input
+                    self.input.update();
+
+                    // update game state (user-defined)
+                    update(self.deltaTime);
+
+                    // render: draw all sprites in all groups
+                    Graphics g = bs.getDrawGraphics();
+                    try {
+                        Graphics2D g2 = (Graphics2D) g;
+                        g2.setColor(Color.GRAY);
+                        g2.fillRect(0, 0, Game.windowWidth, Game.windowHeight);
+
+                        for (Group gObj : groupList) {
+                            for ( Sprite s : gObj.getSpriteList() ) {
+                                s.draw(g2);
+                            }
+                        }
+                    } finally {
+                        g.dispose();
+                    }
+                    if (!bs.contentsLost()) {
+                        bs.show();
+                    }
+
+                    // sleep to cap frame rate ~60 FPS
+                    try {
+                        Thread.sleep(16);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
                     }
                 }
-            }
-        };
-
-        window.add(canvas);
-        // must call after adding components
-        window.revalidate();
-
-        input = new Input(canvas);
-
-        // Set focus so keyboard events are received
-        window.setFocusable(true);
-        window.requestFocus();
-
-        canvas.setFocusable(true);
-        canvas.requestFocus();
-
-        elapsedTime = 0;
-        previousTime = System.currentTimeMillis();
-
-        initialize();
-
-        int targetFPS = 60;
-        int loopDuration = 1000 / targetFPS;
-
-        while (true) 
-        {
-            if (System.currentTimeMillis() - previousTime > loopDuration) 
-            {
-                window.repaint();
-
-                // calculate time passed
-                long currentTime = System.currentTimeMillis();
-                deltaTime = (currentTime - previousTime) / 1000.0;
-                previousTime = currentTime;
-                elapsedTime += deltaTime;
-
-                // FPS calculations
-                countFPS++;
-                timerFPS += deltaTime;
-
-                // FPS check
-                if (timerFPS >= 1.0)
-                {
-                    System.out.println("FPS : " + countFPS);
-                    countFPS = 0;
-                    timerFPS = 0;
-                }
-
-                // process input
-                input.update();
-
-                // update game state
-                update(deltaTime);
-            }
-            else
-            {
-                try 
-                { 
-                    Thread.sleep(1); 
-                }
-                catch (Exception ex)
-                { 
-                    ex.printStackTrace(); 
-                }
-            }
-        }
-
+            }, "Game-Loop");
+            loop.setDaemon(true);
+            loop.start();
+        });
     }
 
     // methods for interacting with groups
@@ -237,16 +220,6 @@ public abstract class Game
     }
 
     /**
-     * Add a sprite to the group with the given name.
-     * @param sprite sprite to be added
-     * @param groupName name of the group to add the sprite to
-     */
-    public void addFinalSpriteToGroup(FinalSprite sprite, String groupName)
-    {
-        getGroup( groupName ).addSprite( sprite );
-    }
-    
-    /**
      * Remove a sprite from the group with the given name
      * @param sprite the sprite to be removed
      * @param groupName name of the group that the sprite is in
@@ -265,17 +238,6 @@ public abstract class Game
     public ArrayList<Sprite> getGroupSpriteList(String groupName)
     {
         return getGroup( groupName ).getSpriteList();
-    }
-    
-        /**
-     * Get the list of sprites in the group with the given name;
-     *   useful in for-loops, when interacting with a specific type of sprite.
-     * @param groupName the name of the group
-     * @return the list of sprites in that group
-     */
-    public ArrayList<FinalSprite> getGroupFinalSpriteList(String groupName)
-    {
-        return getGroup( groupName ).getFinalSpriteList();
     }
 
     /**
