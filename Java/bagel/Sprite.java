@@ -2,6 +2,7 @@ package bagel;
 
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 
 //TODO: Rotating sucks
@@ -180,24 +181,79 @@ public class Sprite
 	}
 
 	/**
-	 * Check if this sprite is overlapping another sprite.
+	 * Check if this sprite's rotated rectangle overlaps another sprite's.
 	 * @param other sprite to check for overlap with
 	 * @return true if this sprite overlaps other sprite
 	 */
 	public boolean isOverlapping(Sprite other)
 	{
-		return this.getBoundary().isOverlapping( other.getBoundary() );
+		return this.sat(other);
 	}
 
 	/**
-	 * Prevent this sprite from overlapping another sprite.
+	 * Check for overlap between this sprite and another using the separating axis theorem.
+	 * @param other sprite to check for overlap with
+	 * @return true if the rotated rectangles overlap
+	 */
+	public boolean sat(Sprite other)
+	{
+		return this.getSatTranslationVector(other) != null;
+	}
+
+	private Vector getSatTranslationVector(Sprite other)
+	{
+		double thisAngle = Math.toRadians(this.angle);
+		double otherAngle = Math.toRadians(other.angle);
+		double thisCos = Math.cos(thisAngle);
+		double thisSin = Math.sin(thisAngle);
+		double otherCos = Math.cos(otherAngle);
+		double otherSin = Math.sin(otherAngle);
+		double[] axesX = { thisCos, -thisSin, otherCos, -otherSin };
+		double[] axesY = { thisSin, thisCos, otherSin, otherCos };
+		double centerX = other.position.x - this.position.x;
+		double centerY = other.position.y - this.position.y;
+		double minimumOverlap = Double.POSITIVE_INFINITY;
+		double minimumAxisX = 0;
+		double minimumAxisY = 0;
+		double minimumDirection = 0;
+
+		for (int i = 0; i < axesX.length; i++)
+		{
+			double axisX = axesX[i];
+			double axisY = axesY[i];
+			double centerDistance = centerX * axisX + centerY * axisY;
+			double thisRadius = Math.abs(axisX * thisCos + axisY * thisSin) * Math.abs(this.width) / 2
+				+ Math.abs(-axisX * thisSin + axisY * thisCos) * Math.abs(this.height) / 2;
+			double otherRadius = Math.abs(axisX * otherCos + axisY * otherSin) * Math.abs(other.width) / 2
+				+ Math.abs(-axisX * otherSin + axisY * otherCos) * Math.abs(other.height) / 2;
+			double overlap = thisRadius + otherRadius - Math.abs(centerDistance);
+
+			if (overlap <= 0)
+				return null;
+
+			if (overlap < minimumOverlap)
+			{
+				minimumOverlap = overlap;
+				minimumAxisX = axisX;
+				minimumAxisY = axisY;
+				minimumDirection = centerDistance >= 0 ? -1 : 1;
+			}
+		}
+
+		return new Vector(
+			minimumAxisX * minimumOverlap * minimumDirection,
+			minimumAxisY * minimumOverlap * minimumDirection);
+	}
+
+	/**
+	 * Prevent this sprite's rotated rectangle from overlapping another sprite's.
 	 * @param other sprite to prevent overlap with
 	 */
 	public void preventOverlap(Sprite other)
 	{
-		if ( this.isOverlapping(other) )
+		Vector mtv = this.getSatTranslationVector(other);
+		if (mtv != null)
 		{
-			Vector mtv = this.getBoundary().getMinTranslationVector( other.getBoundary() );
 			this.moveBy(mtv.x, mtv.y);
 		}
 	}
@@ -243,23 +299,28 @@ public class Sprite
 		if ( !this.visible )
 			return;
 
-		double A = this.angle * Math.PI/180;
-		double scaleX = 1;
-		double scaleY = 1;
-		if (this.mirrored)
-			scaleX *= -1;
-		if (this.flipped)
-			scaleY *= -1;
-		//double cosA = Math.cos(A);
-		//double sinA = Math.sin(A);
-		AffineTransform transformation = AffineTransform.getRotateInstance(A, this.position.x, this.position.y);
-		transformation.concatenate(AffineTransform.getScaleInstance(scaleX, scaleY));
-		transformation.concatenate(AffineTransform.getTranslateInstance(this.position.x, this.position.y));
-		context.setTransform(transformation);
-		context.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, (float)this.opacity));
-		
-		// image, 4 source parameters, 4 destination parameters
-		context.drawImage(this.texture.image, transformation, null);
+		Graphics2D spriteContext = (Graphics2D)context.create();
+		try
+		{
+			Rectangle region = this.texture.region;
+			spriteContext.translate(this.position.x, this.position.y);
+			spriteContext.rotate(Math.toRadians(this.angle));
+			spriteContext.scale(this.mirrored ? -1 : 1, this.flipped ? -1 : 1);
+			spriteContext.clip(new Rectangle2D.Double(
+				-this.width / 2, -this.height / 2, this.width, this.height));
+			spriteContext.setComposite(java.awt.AlphaComposite.getInstance(
+				java.awt.AlphaComposite.SRC_OVER, (float)this.opacity));
+
+			AffineTransform imageTransform = new AffineTransform();
+			imageTransform.translate(-this.width / 2, -this.height / 2);
+			imageTransform.scale(this.width / region.width, this.height / region.height);
+			imageTransform.translate(-region.left, -region.top);
+			spriteContext.drawImage(this.texture.image, imageTransform, null);
+		}
+		finally
+		{
+			spriteContext.dispose();
+		}
 	}
 
 	// screen methods
@@ -336,10 +397,9 @@ public class Sprite
 	 */
 	public void bounceAgainst(Sprite other)
 	{
-		if ( this.isOverlapping(other) )
+		Vector mtv = this.getSatTranslationVector(other);
+		if (mtv != null)
 		{
-			Vector mtv = this.getBoundary().getMinTranslationVector( other.getBoundary() );
-
 			// prevent overlap
 			this.moveBy(mtv.x, mtv.y);
 
