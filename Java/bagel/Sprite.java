@@ -5,7 +5,6 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 
-//TODO: Rotating sucks
 //TODO: Finish physics, animations, audio
 
 public class Sprite
@@ -181,7 +180,7 @@ public class Sprite
 	}
 
 	/**
-	 * Check if this sprite's rotated rectangle overlaps another sprite's.
+	 * Check if this sprite's rectangle overlaps another sprite's.
 	 * @param other sprite to check for overlap with
 	 * @return true if this sprite overlaps other sprite
 	 */
@@ -192,6 +191,7 @@ public class Sprite
 
 	/**
 	 * Check for overlap between this sprite and another using the separating axis theorem.
+	 * https://programmerart.weebly.com/separating-axis-theorem.html
 	 * @param other sprite to check for overlap with
 	 * @return true if the rotated rectangles overlap
 	 */
