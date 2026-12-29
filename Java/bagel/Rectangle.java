@@ -112,7 +112,7 @@ public class Rectangle
 				new Vector(0, other.top - this.bottom)  // to the bottom
 		};
 
-		// sort method may be used since Vector2 implements Comparable interface
+		// sort method may be used since Vector implements Comparable interface
 		Arrays.sort(differences);
 
 		return differences[0];
