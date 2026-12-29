@@ -1,87 +1,93 @@
 package bagel;
 
 import java.util.ArrayList;
+import java.awt.Graphics2D;
 
 /**
- * Manage a collection of Sprites.
+ *  A collections of {@link Entity} objects.
+ *
  */
-public class Group
+public class Group extends Entity
 {
-    // only allow interaction with list via group methods
-    private ArrayList<Sprite> spriteList;
-    
-    // identify this group by a name
-    public String name;
+	/**
+	 *  The collection underlying this list.
+	 */
+    private ArrayList<Entity> list;
     
     /**
-     * Constructor; initialize underlying list.
-     * @param groupName the name of this group; used to identify group in the game class.
+     *  The number of Entity objects currently in this list.
      */
-    public Group(String groupName)
+    public int count;
+    
+    /**
+     *  Initialize this object.
+     */
+    public Group()
     {
-        name = groupName;
-        spriteList = new ArrayList<Sprite>();
+        this.list = new ArrayList<Entity>();
+        this.count = 0;
     }
 
     /**
-     * Return the name of this group.
-     * @return the group name
+     *  Add an {@link Entity} to this collection.
+     *  @param e The Entity being added to this collection.
      */
-    public String getName()
+    public void addEntity(Entity e)
     {
-        return name;
+        this.list.add(e);
+        e.container = this;
+        this.count++;
     }
 
     /**
-     * Add a sprite to this collection.
-     * @param s sprite to be added
+     *  Remove an {@link Entity} from this collection.
+     *  @param e The Entity being removed from this collection.
      */
-    public void addSprite(Sprite s)
+    public void removeEntity(Entity e)
     {
-        spriteList.add( s );
+        this.list.remove(e);
+        e.container = null;
+        this.count--;
     }
     
     /**
-     * Remove this sprite from the collection.
-     * @param s sprite to be removed
+     *  Retrieve a (shallow) copy of this list.
+     *  Especially useful in for loops. 
+     *  Avoids concurrent modification exceptions
+     *  when adding/removing from this collection during iteration.
+     * @return a copy of the list underlying this collection
      */
-    public void removeSprite(Sprite s)
+    public ArrayList<Entity> list()
     {
-        spriteList.remove( s );
+        return new ArrayList<Entity>(list);   
+    }
+
+    /**
+     * Retrieve a single Entity instance from this collection.
+     * @param index The index of the entity in this collection.
+     * @return a single Entity instance from this collection.
+     */
+    public Entity get(int index)
+    {
+    	return this.list().get(index);
     }
     
     /**
-     * Return the number of sprites in this collection.
-     * @return the number of sprites
+     *  Render all Entity objects in this collection to a canvas.
      */
-    public int getSpriteCount()
+    void draw(Graphics2D context)
     {
-        return spriteList.size();
+        for ( Entity e : this.list() )
+            e.draw(context);
     }
     
     /**
-     * Return a copy of the underlying list, useful when iterating (for loop)
-     *   over a collection of sprites.
-     * Necessary to avoid "Concurrent Modification Exception" - can't modify (add/remove)
-     *   objects to a list while iterating over the elements in that list.
-     *
-     * @return the list of sprites
+     *  Runs act method of all objects in this collection.
      */
-    public ArrayList<Sprite> getSpriteList()
+    @Override
+    void act(double deltaTime)
     {
-        return new ArrayList<Sprite>(spriteList);
+        for ( Entity e : this.list() )
+            e.act(deltaTime);
     }
-    
-    /**
-     * Update all sprites contained in this group
-     * @param deltaTime time that has passed since last update (1/60 second)
-     */
-    public void update(double deltaTime)
-    {
-        // call update method on all sprites in this collection
-        for (Sprite s : spriteList)
-            continue;
-            //TODO: Update with dt
-    }
-        
 }

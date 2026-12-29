@@ -4,7 +4,7 @@ package bagel;
  * A small rectangular image used in a {@link TileMap}.
  *
  */
-public class Tile
+public class Tile extends Entity
 {
 	
 	/**

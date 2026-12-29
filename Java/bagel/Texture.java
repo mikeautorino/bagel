@@ -26,18 +26,21 @@ public class Texture
 	 *  Create an empty texture. Useful when reusing a previously loaded image;
 	 *  used by {@link Animation} and {@link TileMap}.
 	 */
-	public Texture(String imageFileName)
+	public static Texture load(String imageFileName)
     {
 		try 
 		{
-            image = ImageIO.read(new File(imageFileName));
-			region  = new Rectangle();
-        	region.setValues( 0, 0, image.getWidth(), image.getHeight() );
+			Texture tex = new Texture();
+			tex.image   = ImageIO.read(new File(imageFileName));
+			tex.region  = new Rectangle();
+			tex.region.setValues( 0, 0, tex.image.getWidth(), tex.image.getHeight() );
+			return tex;
         } 
 		catch (IOException e) 
 		{
 			System.err.println("error reading file");
             e.printStackTrace();
+			return null;
         }
 	}
 }

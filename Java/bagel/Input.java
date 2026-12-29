@@ -28,15 +28,15 @@ public class Input
         switch(keyCode)
         {
             case KeyEvent.VK_UP:
-                return "Up";
+                return "UP";
             case KeyEvent.VK_DOWN:
-                return "Down";
+                return "DOWN";
             case KeyEvent.VK_LEFT:
-                return "Left";
+                return "LEFT";
             case KeyEvent.VK_RIGHT:
-                return "Right";
+                return "RIGHT";
             case KeyEvent.VK_SPACE:
-                return "Space";
+                return "SPACE";
             default:
                 return KeyEvent.getKeyText(keyCode);
         }

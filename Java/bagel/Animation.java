@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
  * A sequence of {@link Texture}s displayed in rapid succession 
  * to create the appearance of movement.
  * Animation objects are created using the {@link #load(String, int, int, double, boolean)} method.
- * Multiple instances of a {@link FinalSprite} should <b>not</b> share a single Animation reference,
+ * Multiple instances of a {@link Sprite} should <b>not</b> share a single Animation reference,
  * as each Sprite will require its own {@link #elapsedTime} field; 
  * in this case, use the {@link #clone()} method to create a copy of the original Animation.
  */
@@ -122,7 +122,6 @@ public class Animation
     public static Animation load(String imageFileName, int rows, int cols, double frameDuration, boolean loop)
     {
         Animation anim = new Animation();
-        String fileName = new File(imageFileName).toURI().toString();
         try 
 		{
             BufferedImage image = ImageIO.read(new File(imageFileName));
@@ -133,7 +132,7 @@ public class Animation
             {
                 for (int x = 0; x < cols; x++)
                 {
-                    Texture texture = new Texture(fileName);
+                    Texture texture = Texture.load(imageFileName);
                     texture.image = image;
                     texture.region = new Rectangle(x*frameWidth, y*frameHeight, frameWidth, frameHeight);
                     anim.textureList.add( texture );

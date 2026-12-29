@@ -22,7 +22,7 @@ import java.awt.Graphics2D;
  * A structure to store and display text.
  * Most properties are public and should be set directly.
  */
-public class Label
+public class Label extends Entity
 {
 	/**
 	 * Name of the current font. Set in {@link #loadFontFromSystem(String, int)}

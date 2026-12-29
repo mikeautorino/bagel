@@ -18,7 +18,7 @@ import java.util.Collections;
  *   TileMaps may be used as a background image or as a collection
  *   of solid obstacles (using the {@link #preventSpriteOverlap(FinalSprite)} method).
  */
-public class TileMap
+public class TileMap extends Entity
 {
 	/**
 	 *  number of rows of tiles in this TileMap
@@ -105,7 +105,7 @@ public class TileMap
 		{
 			for (int x = 0; x < tileImageCols; x++)
 			{
-				Texture texture = new Texture(imageFileName);
+				Texture texture = Texture.load(imageFileName);
 				texture.image = tileSetImage;
 				texture.region = new Rectangle(x*tileWidth, y*tileHeight, tileWidth, tileHeight);
 				this.tileTextureList.add( texture );
