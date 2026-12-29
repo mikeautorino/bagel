@@ -42,7 +42,7 @@ public class StarfishCollector_Basic extends Game
 		
 		this.winMessage = new Sprite(); 
 		this.winMessage.setPosition(400,300);
-		this.winMessage.setTexture( Texture.load("Java/assets/starfish-collector/youwin.png") );
+		this.winMessage.setTexture( Texture.load("Java/assets/starfish-collector/win-message.png") );
 		this.winMessage.visible = false;
 		this.group.addEntity(this.winMessage);
 		
