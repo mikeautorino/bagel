@@ -246,8 +246,6 @@ public class Sprite extends Entity
 
 	// angle methods
 
-	// setAngle? use: toRadians?
-
 	/**
 	 * Rotate sprite by the specified angle.
 	 * @param deltaAngle the angle (in degrees) to rotate this sprite
@@ -277,8 +275,10 @@ public class Sprite extends Entity
 		this.moveAtAngle(distance, this.angle);
 	}
 
-/**
+	/**
      * Render this sprite to a canvas using specified parameters
+	 * 
+	 * @param context the Java graphics rendering engine
      */
 	public void draw(Graphics2D context)
 	{
