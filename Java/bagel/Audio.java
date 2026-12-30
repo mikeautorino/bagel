@@ -94,6 +94,14 @@ public class Audio
 			clip.start();
 		}
 	}
+
+	/**
+	 * Check if the audio clip is currently playing
+	 * 
+	 */
+	public boolean isPlaying() {
+		if (clip.isActive()) return true; else return false;
+	}
 	
 	/**
 	 * Stop the audio from currently playing.
@@ -103,6 +111,17 @@ public class Audio
 		if (clip != null)
 		{
 			clip.stop();
+		}
+	}
+
+	/**
+	 * Waits until playback completes
+	 */
+	public void drain()
+	{
+		if (clip != null)
+		{
+			clip.drain();
 		}
 	}
 }

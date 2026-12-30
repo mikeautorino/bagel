@@ -26,7 +26,7 @@ public class Entity
 
     /**
      * Render this Entity to a canvas. 
-     * @param context GraphicsContext object that handles drawing to the canvas
+     * @param context Graphics2D object that handles drawing to the canvas
      */
     void draw(Graphics2D context)
     {  }

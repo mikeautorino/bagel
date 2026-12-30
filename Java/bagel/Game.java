@@ -25,7 +25,7 @@ public class Game
 	 */
 	public static int windowHeight = 600;
 
-    public String windowTitle = "";
+    public String windowTitle = "Game";
 
     // list of groups, each of which contains a list of sprites 
     //   (to stay organized)
@@ -72,16 +72,29 @@ public class Game
 	public void update(double dt)
     {  }
 
+    /**
+     * An object that extends the Game class must be created in the main method to be used as a static reference.
+     * Methods such as setWindowTitle, setWindowSize and start can be called on this new object.
+     */
     public Game()
     {
 
     }
 
+    /**
+     * Defines the title of the game's window.
+     * @param title The string that will be dispalyed as the window's title
+     */
     public void setWindowTitle(String title)
     {
         windowTitle = title;
     }
 
+    /**
+     * Defines the width and height of the game's window
+     * @param width zero-based width of the window
+     * @param height zero-based height of the winodw
+     */
     public void setWindowSize(int width, int height)
     {
         windowWidth = width;
@@ -117,8 +130,6 @@ public class Game
             // initialize the group list used by Game
             this.group = new Group();
 
-            this.create();
-
             // Initialize previousTime and start game loop on a new thread
             this.previousTime = System.nanoTime();
 
@@ -136,6 +147,7 @@ public class Game
                     self.input.update();
 
                     // update game state (user-defined)
+                    self.group.act(self.deltaTime);
                     update(self.deltaTime);
 
                     // render: draw all sprites in all groups
