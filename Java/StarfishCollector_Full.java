@@ -109,7 +109,7 @@ public class StarfishCollector_Full extends Game
 		this.group.addEntity(this.winMessage);
 
 		this.dropSound  = Audio.loadSound("Java/assets/starfish-collector/Water-Drop.wav");
-		this.waves = Audio.loadSound("Java/assets/starfish-collector/Ocean-Waves.wav");
+		this.waves = Audio.loadMusic("Java/assets/starfish-collector/Ocean-Waves.wav");
 		this.waves.setLoop(true);
 		this.waves.setVolume(0.50);
 		this.waves.play();
@@ -138,8 +138,6 @@ public class StarfishCollector_Full extends Game
 								ActionFactory.remove()
 								)
 						);
-				if (this.dropSound.isPlaying()) 
-					this.dropSound.stop();
 				this.dropSound.play();
 			}
 		}

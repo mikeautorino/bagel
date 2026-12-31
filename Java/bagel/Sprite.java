@@ -1,6 +1,7 @@
 package bagel;
 
 import java.awt.Graphics2D;
+import java.awt.AlphaComposite;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -294,8 +295,8 @@ public class Sprite extends Entity
 			spriteContext.scale(this.mirrored ? -1 : 1, this.flipped ? -1 : 1);
 			spriteContext.clip(new Rectangle2D.Double(
 				-this.width / 2, -this.height / 2, this.width, this.height));
-			spriteContext.setComposite(java.awt.AlphaComposite.getInstance(
-				java.awt.AlphaComposite.SRC_OVER, (float)this.opacity));
+			spriteContext.setComposite(AlphaComposite.getInstance(
+				AlphaComposite.SRC_OVER, (float)this.opacity));
 
 			AffineTransform imageTransform = new AffineTransform();
 			imageTransform.translate(-this.width / 2, -this.height / 2);

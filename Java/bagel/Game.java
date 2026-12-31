@@ -122,7 +122,6 @@ public class Game
             frame.add(this.canvas);
             frame.pack();
             frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
 
             this.input = new Input(this.canvas);
             this.canvas.requestFocusInWindow();
@@ -130,13 +129,14 @@ public class Game
             // initialize the group list used by Game
             this.group = new Group();
 
-            // Initialize previousTime and start game loop on a new thread
-            this.previousTime = System.nanoTime();
-
             // create buffer strategy for smooth rendering
             this.canvas.createBufferStrategy(2);
             final BufferStrategy bs = this.canvas.getBufferStrategy();
 
+            this.create();
+
+            // Start the game loop only after game initialization and resource loading complete.
+            this.previousTime = System.nanoTime();
             Thread loop = new Thread(() -> {
                 while (true) {
                     long currentTime = System.nanoTime();
@@ -175,12 +175,9 @@ public class Game
                 }
             }, "Game-Loop");
 
-            this.create();
-
-            // Initialize previousTime and start game loop on a new thread
-            this.previousTime = System.nanoTime();
             loop.setDaemon(true);
             loop.start();
+            frame.setVisible(true);
         });
     }
 }

@@ -9,6 +9,8 @@ import java.io.File;
 //import javafx.scene.canvas.GraphicsContext;
 import java.awt.Font;
 import java.awt.Color;
+import java.awt.Stroke;
+import java.awt.BasicStroke;
 //import javafx.scene.text.TextAlignment;
 import java.awt.Graphics;
 
@@ -140,6 +142,7 @@ public class Label extends Entity
         this.font = new Font( customFont.getName(), fontFileStyle, fontFileSize );
         this.fontName = this.font.getName();
         this.fontSize = fontFileSize;
+        System.out.println("Loaded font " + fontFileName + " from files");
     }
     
     /**
@@ -156,10 +159,11 @@ public class Label extends Entity
     }
     
     /**
-     * Render this text to a canvas used specified parameters. 
+     * Render this text to a canvas.
      */
-  
-    public void draw(Graphics g)
+
+
+    public void draw(Graphics2D g)
     {
         if ( !this.visible )
             return;
@@ -181,26 +185,24 @@ public class Label extends Entity
         // drawY is already the baseline
         if (this.borderDraw)
         {
-            if (g instanceof Graphics2D) {
-                Graphics2D g2 = (Graphics2D) g;
-                java.awt.Stroke oldStroke = g2.getStroke();
-                java.awt.Color oldColor = g2.getColor();
-                g2.setColor(this.borderColor);
-                g2.setStroke(new java.awt.BasicStroke(this.borderSize));
-                // Draw border by drawing text multiple times offset by 1 pixel in 8 directions
-                for (int dx = -this.borderSize; dx <= this.borderSize; dx++) {
-                    for (int dy = -this.borderSize; dy <= this.borderSize; dy++) {
-                        if (dx != 0 || dy != 0) {
-                            g2.drawString(this.text, drawX + dx, drawY + dy);
-                        }
+            Graphics2D g2 = (Graphics2D) g;
+            Stroke oldStroke = g2.getStroke();
+            Color oldColor = g2.getColor();
+            g2.setColor(this.borderColor);
+            g2.setStroke(new BasicStroke(this.borderSize));
+            // Draw border by drawing text multiple times offset by 1 pixel in 8 directions
+            for (int dx = -this.borderSize; dx <= this.borderSize; dx++) {
+                for (int dy = -this.borderSize; dy <= this.borderSize; dy++) {
+                    if (dx != 0 || dy != 0) {
+                        g2.drawString(this.text, drawX + dx, drawY + dy);
                     }
                 }
-                g2.setStroke(oldStroke);
-                g2.setColor(oldColor);
             }
-
+            g2.setStroke(oldStroke);
+            g2.setColor(oldColor);
         }
-          
+
+        g.drawString(this.text, drawX, drawY);
     }   
 }
 
