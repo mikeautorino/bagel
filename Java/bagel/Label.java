@@ -131,7 +131,6 @@ public class Label extends Entity
         this.font = new Font( customFont.getName(), fontFileStyle, fontFileSize );
         this.fontName = this.font.getName();
         this.fontSize = fontFileSize;
-        System.out.println("Loaded font " + fontFileName + " from files");
     }
     
     /**

@@ -221,11 +221,11 @@ public class ActionFactory
     }
 
     /**
-     * Create an Action that automatically calls {@link FinalSprite#boundToScreen(double, double)}.
+     * Create an Action that automatically calls {@link Sprite#boundToScreen(double, double)}.
      * <br> This Action is never completed.
      * @param screenWidth width of screen
      * @param screenHeight height of screen
-     * @return Action that automatically calls {@link FinalSprite#boundToScreen(double, double)}.
+     * @return Action that automatically calls {@link Sprite#boundToScreen(double, double)}.
      */
     public static Action boundToScreen(double screenWidth, double screenHeight)
     {
@@ -239,11 +239,11 @@ public class ActionFactory
     }
 
     /**
-     * Create an Action that automatically calls {@link FinalSprite#wrapToScreen(double, double)}.
+     * Create an Action that automatically calls {@link Sprite#wrapToScreen(double, double)}.
      * <br>This Action is never completed.
      * @param screenWidth width of screen
      * @param screenHeight height of screen
-     * @return Action that automatically calls {@link FinalSprite#wrapToScreen(double, double)}.
+     * @return Action that automatically calls {@link Sprite#wrapToScreen(double, double)}.
      */
     public static Action wrapToScreen(double screenWidth, double screenHeight)
     {
