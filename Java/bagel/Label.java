@@ -1,24 +1,13 @@
 package bagel;
 
-
-//import javax.swing.JFrame;
-//import javax.swing.JLabel;
-
 import java.io.File;
 
-//import javafx.scene.canvas.GraphicsContext;
 import java.awt.Font;
 import java.awt.Color;
 import java.awt.Stroke;
 import java.awt.BasicStroke;
-//import javafx.scene.text.TextAlignment;
-import java.awt.Graphics;
-
 import java.awt.FontMetrics;
-
-//import java.awt.GraphicsEnvironment;
 import java.awt.Graphics2D;
-//import java.awt.RenderingHints;
 
 /**
  * A structure to store and display text.
